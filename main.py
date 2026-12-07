@@ -1,12 +1,15 @@
 """
 graphics engine for 2D games
 """
-import os
-import numpy as np
-import cv2
-from game import start_game, move_player
 
-TILE_PATH = os.path.split(__file__)[0] + '/tiles'
+import os
+
+import cv2
+import numpy as np
+
+from game import move_player, start_game
+
+TILE_PATH = os.path.split(__file__)[0] + "/tiles"
 
 # title of the game window
 GAME_TITLE = "Dungeon Explorer"
@@ -33,7 +36,7 @@ def read_image(filename: str) -> np.ndarray:
     """
     img = cv2.imread(filename)  # sometimes returns None
     if img is None:
-        raise IOError(f"Image not found: '{filename}'")
+        raise OSError(f"Image not found: '{filename}'")
     img = np.kron(img, np.ones((2, 2, 1), dtype=img.dtype))  # double image size
     return img
 
@@ -55,7 +58,14 @@ def draw_tile(frame, x, y, image, xbase=0, ybase=0):
 
 
 def draw_move(frame, move, images):
-    draw_tile(frame, x=move.from_x, y=move.from_y, image=images[move.tile], xbase=move.progress * move.speed_x, ybase=move.progress * move.speed_y)
+    draw_tile(
+        frame,
+        x=move.from_x,
+        y=move.from_y,
+        image=images[move.tile],
+        xbase=move.progress * move.speed_x,
+        ybase=move.progress * move.speed_y,
+    )
     move.progress += 1
 
 
@@ -70,6 +80,7 @@ def clean_moves(game, moves):
                 m.finished(game)
     return result
 
+
 def is_player_moving(moves):
     return any([m for m in moves if m.tile == "player"])
 
@@ -83,7 +94,7 @@ def draw(game, images, moves):
         moves.append(game.moves.pop())
     if not is_player_moving(moves):
         draw_tile(frame=frame, x=game.x, y=game.y, image=images["player"])
-    
+
     # draw everything that moves
     for m in moves:
         draw_move(frame=frame, move=m, images=images)
@@ -112,8 +123,8 @@ def main():
         if not is_player_moving(moves) and queued_move:
             move_player(game, queued_move)
 
-
     cv2.destroyAllWindows()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

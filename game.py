@@ -1,8 +1,11 @@
 """
 the Dungeon Explorer game logic
 """
+
+from collections.abc import Callable
+
 from pydantic import BaseModel
-from typing import Callable
+
 
 class Move(BaseModel):
     tile: str
@@ -12,7 +15,7 @@ class Move(BaseModel):
     speed_y: int
     progress: int = 0
     complete: bool = False
-    finished: Callable = None
+    finished: Callable | None = None
 
 
 class DungeonGame(BaseModel):
@@ -20,6 +23,7 @@ class DungeonGame(BaseModel):
     x: int
     y: int
     moves: list[Move] = []
+
 
 def move_player(game: DungeonGame, direction: str) -> None:
     """Things that happen when the player walks on stuff"""
