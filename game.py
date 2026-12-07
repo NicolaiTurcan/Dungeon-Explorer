@@ -44,6 +44,9 @@ PLAYER_SPEED = 8
 # a secret door slides away slower, so the player notices it (pixels per frame)
 SECRET_DOOR_SPEED = 2
 
+# health at the start; every damage takes one point
+MAX_HEALTH = 3
+
 # change of (x, y) for each move command
 DIRECTIONS = {
     "left": (-1, 0),
@@ -87,6 +90,7 @@ class DungeonGame(BaseModel):
     secret_doors: list[SecretDoor] = []
     switches: list[Switch] = []
     coins: int = 0
+    health: int = MAX_HEALTH
     moves: list[Move] = []
 
 
@@ -141,8 +145,17 @@ def arrive(game: DungeonGame) -> None:
     pick_up_coin(game)
 
 
+def damage(game: DungeonGame) -> None:
+    """The player gets hurt and loses one health point; at zero the game is over"""
+    game.health -= 1
+    if game.health <= 0:
+        game.status = "game over"
+
+
 def move_player(game: DungeonGame, direction: str) -> None:
     """Things that happen when the player walks on stuff"""
+    if game.status != "running":
+        return
     dx, dy = DIRECTIONS[direction]
     new_x, new_y = game.x + dx, game.y + dy
     # stay inside the map, otherwise drawing would fail

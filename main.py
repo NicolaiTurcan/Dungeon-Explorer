@@ -13,6 +13,7 @@ from game import (
     CRACKED_FLOOR,
     FLOOR,
     FOUNTAIN,
+    MAX_HEALTH,
     OPEN_DOOR,
     PRESSED_SWITCH,
     STATUE,
@@ -144,6 +145,32 @@ def draw_score(frame, game, images):
     )
 
 
+def draw_health(frame, game, images):
+    """draws a row of hearts below the coins; lost hearts are dimmed"""
+    heart = images["heart"]
+    lost_heart = heart.copy()
+    lost_heart[:, :, :3] //= 4
+    for i in range(MAX_HEALTH):
+        image = heart if i < game.health else lost_heart
+        draw_tile(frame=frame, x=i, y=1, image=image, xbase=DUNGEON_SIZE_X, ybase=32)
+
+
+def draw_game_over(frame):
+    """darkens the dungeon and writes GAME OVER on top of it"""
+    dungeon = frame[:, :DUNGEON_SIZE_X]
+    dungeon[:] = dungeon // 3
+    cv2.putText(
+        dungeon,
+        "GAME OVER",
+        org=(110, 330),
+        fontFace=cv2.FONT_HERSHEY_SIMPLEX,
+        fontScale=2.2,
+        color=(60, 60, 230),
+        thickness=5,
+        lineType=cv2.LINE_AA,
+    )
+
+
 def is_player_moving(moves):
     return any([m for m in moves if m.tile == "player"])
 
@@ -155,6 +182,7 @@ def draw(game, images, moves):
     # draw the dungeon first, so everything else appears on top of it
     draw_level(frame=frame, level=game.level, images=images)
     draw_score(frame=frame, game=game, images=images)
+    draw_health(frame=frame, game=game, images=images)
 
     # draw player
     while game.moves:
@@ -165,6 +193,9 @@ def draw(game, images, moves):
     # draw everything that moves
     for m in moves:
         draw_move(frame=frame, move=m, images=images)
+
+    if game.status == "game over":
+        draw_game_over(frame)
 
     # display complete image
     cv2.imshow(GAME_TITLE, frame)
@@ -183,7 +214,8 @@ def main():
     game = start_game()
     queued_move = None
     moves = []
-    while game.status == "running":
+    # after game over the window stays open until the player presses Q
+    while game.status != "exited":
         draw(game, images, moves)
         moves = clean_moves(game, moves)
         queued_move = handle_keyboard(game)
