@@ -16,6 +16,7 @@ CLOSED_DOOR = "D"
 OPEN_DOOR = "d"
 SWITCH = "o"
 PRESSED_SWITCH = "_"
+COIN = "€"
 
 # tiles the player cannot walk through; every other tile can be walked on
 BLOCKING = {WALL, FOUNTAIN, STATUE, CLOSED_DOOR}
@@ -26,13 +27,13 @@ BLOCKING = {WALL, FOUNTAIN, STATUE, CLOSED_DOOR}
 START_LEVEL = """
 ##########
 #..D.....#
-#..##..S.#
-#..#..F..#
-#..#..##.#
+#€.##..S.#
+#.€#..F..#
+#..#€.##€#
 ####..#..#
 ####..####
-#S....#,.#
-#.,..##.o#
+#S....#,€#
+#.,€.##.o#
 ##########
 """
 
@@ -85,6 +86,7 @@ class DungeonGame(BaseModel):
     level: list[list[str]]
     secret_doors: list[SecretDoor] = []
     switches: list[Switch] = []
+    coins: int = 0
     moves: list[Move] = []
 
 
@@ -125,10 +127,18 @@ def press_switches(game: DungeonGame) -> None:
         game.switches.remove(switch)  # a switch works only once
 
 
+def pick_up_coin(game: DungeonGame) -> None:
+    """Collects the coin the player stands on"""
+    if game.level[game.y][game.x] == COIN:
+        game.level[game.y][game.x] = FLOOR
+        game.coins += 1
+
+
 def arrive(game: DungeonGame) -> None:
     """Things that happen when the player has reached a new tile"""
     open_secret_doors(game)
     press_switches(game)
+    pick_up_coin(game)
 
 
 def move_player(game: DungeonGame, direction: str) -> None:

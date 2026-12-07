@@ -2,7 +2,7 @@ import numpy as np
 
 import main
 from game import FLOOR, FOUNTAIN, WALL, parse_level, start_game
-from main import SCREEN_SIZE_X, SCREEN_SIZE_Y, TILE_IMAGES, TILE_SIZE, draw, draw_level, draw_tile
+from main import DUNGEON_SIZE_X, SCREEN_SIZE_Y, TILE_IMAGES, TILE_SIZE, draw, draw_level, draw_tile
 from tests.fakes import FLOOR_COLOR, PLAYER_COLOR, TILE_COLORS, fake_images, solid_tile
 
 
@@ -12,13 +12,13 @@ def test_parse_level_creates_one_row_per_line_and_one_tile_per_character():
     assert all(row == list(".....") for row in level)
 
 
-def test_start_level_is_walled_in_and_fills_the_screen():
+def test_start_level_is_walled_in_and_fills_the_dungeon_area():
     game = start_game()
     level = game.level
     assert all(tile == WALL for tile in level[0] + level[-1])
     assert all(row[0] == WALL and row[-1] == WALL for row in level)
     assert len(level) * TILE_SIZE == SCREEN_SIZE_Y
-    assert all(len(row) * TILE_SIZE == SCREEN_SIZE_X for row in game.level)
+    assert all(len(row) * TILE_SIZE == DUNGEON_SIZE_X for row in game.level)
     assert game.level[game.y][game.x] == FLOOR
 
 

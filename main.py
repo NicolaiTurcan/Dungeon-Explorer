@@ -9,6 +9,7 @@ import numpy as np
 
 from game import (
     CLOSED_DOOR,
+    COIN,
     CRACKED_FLOOR,
     FLOOR,
     FOUNTAIN,
@@ -45,13 +46,19 @@ TILE_IMAGES = {
     OPEN_DOOR: "open_door",
     SWITCH: "switch",
     PRESSED_SWITCH: "switch_pressed",
+    COIN: "coin",
 }
 
 #
 # constants measured in pixels
 #
-SCREEN_SIZE_X, SCREEN_SIZE_Y = 640, 640
 TILE_SIZE = 64
+DUNGEON_SIZE_X = 640  # the dungeon on the left
+SCORE_SIZE_X = 192  # the score area on the right
+SCREEN_SIZE_X, SCREEN_SIZE_Y = DUNGEON_SIZE_X + SCORE_SIZE_X, 640
+
+# color of the score numbers (BGR)
+SCORE_COLOR = (0, 215, 255)
 
 
 def read_image(filename: str) -> np.ndarray:
@@ -122,6 +129,21 @@ def draw_level(frame, level, images):
                 draw_tile(frame=frame, x=x, y=y, image=images[TILE_IMAGES[symbol]])
 
 
+def draw_score(frame, game, images):
+    """draws the coin counter in the score area next to the dungeon"""
+    draw_tile(frame=frame, x=0, y=0, image=images["coin"], xbase=DUNGEON_SIZE_X + 16, ybase=16)
+    cv2.putText(
+        frame,
+        str(game.coins),
+        org=(DUNGEON_SIZE_X + 96, 64),
+        fontFace=cv2.FONT_HERSHEY_SIMPLEX,
+        fontScale=1.2,
+        color=SCORE_COLOR,
+        thickness=2,
+        lineType=cv2.LINE_AA,
+    )
+
+
 def is_player_moving(moves):
     return any([m for m in moves if m.tile == "player"])
 
@@ -132,6 +154,7 @@ def draw(game, images, moves):
 
     # draw the dungeon first, so everything else appears on top of it
     draw_level(frame=frame, level=game.level, images=images)
+    draw_score(frame=frame, game=game, images=images)
 
     # draw player
     while game.moves:
