@@ -7,7 +7,7 @@ import os
 import cv2
 import numpy as np
 
-from game import FLOOR, move_player, start_game
+from game import FLOOR, WALL, move_player, start_game
 
 TILE_PATH = os.path.split(__file__)[0] + "/tiles"
 
@@ -25,6 +25,7 @@ MOVES = {
 # map symbols to tile image names
 TILE_IMAGES = {
     FLOOR: "floor",
+    WALL: "wall",
 }
 
 #

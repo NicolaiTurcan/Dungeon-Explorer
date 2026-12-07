@@ -8,19 +8,20 @@ from pydantic import BaseModel
 
 # map symbols, one character per tile
 FLOOR = "."
+WALL = "#"
 
-# the first level: a 10 x 10 room made only of floor
+# the first level: a 10 x 10 room surrounded by walls
 START_LEVEL = """
-..........
-..........
-..........
-..........
-..........
-..........
-..........
-..........
-..........
-..........
+##########
+#........#
+#..##....#
+#..#.....#
+#..#..##.#
+#.....#..#
+#.##..#..#
+#........#
+#....##..#
+##########
 """
 
 # change of (x, y) for each move command
@@ -61,8 +62,11 @@ def move_player(game: DungeonGame, direction: str) -> None:
     dx, dy = DIRECTIONS[direction]
     new_x, new_y = game.x + dx, game.y + dy
     # stay inside the map, otherwise drawing would fail
-    if 0 <= new_y < len(game.level) and 0 <= new_x < len(game.level[new_y]):
-        game.x, game.y = new_x, new_y
+    if not (0 <= new_y < len(game.level) and 0 <= new_x < len(game.level[new_y])):
+        return
+    if game.level[new_y][new_x] == WALL:
+        return
+    game.x, game.y = new_x, new_y
 
 
 def start_game():

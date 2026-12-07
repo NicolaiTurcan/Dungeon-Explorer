@@ -35,5 +35,17 @@ def test_player_cannot_leave_the_map(x, y, direction):
     assert (game.x, game.y) == (x, y)
 
 
+@pytest.mark.parametrize("direction", ["left", "right", "up", "down"])
+def test_player_is_stopped_by_walls(direction):
+    level = """
+.#.
+#.#
+.#.
+"""
+    game = DungeonGame(x=1, y=1, level=parse_level(level))
+    move_player(game, direction)
+    assert (game.x, game.y) == (1, 1)
+
+
 def test_every_key_triggers_a_known_direction():
     assert set(MOVES.values()) == set(DIRECTIONS)
