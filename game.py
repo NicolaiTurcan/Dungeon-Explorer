@@ -17,6 +17,7 @@ OPEN_DOOR = "d"
 SWITCH = "o"
 PRESSED_SWITCH = "_"
 COIN = "€"
+TRAP = "^"
 
 # tiles the player cannot walk through; every other tile can be walked on
 BLOCKING = {WALL, FOUNTAIN, STATUE, CLOSED_DOOR}
@@ -27,12 +28,12 @@ BLOCKING = {WALL, FOUNTAIN, STATUE, CLOSED_DOOR}
 START_LEVEL = """
 ##########
 #..D.....#
-#€.##..S.#
+#€^##..S.#
 #.€#..F..#
 #..#€.##€#
-####..#..#
+####.^#..#
 ####..####
-#S....#,€#
+#S^...#,€#
 #.,€.##.o#
 ##########
 """
@@ -138,11 +139,18 @@ def pick_up_coin(game: DungeonGame) -> None:
         game.coins += 1
 
 
+def step_on_trap(game: DungeonGame) -> None:
+    """A trap hurts the player every time they step on it"""
+    if game.level[game.y][game.x] == TRAP:
+        damage(game)
+
+
 def arrive(game: DungeonGame) -> None:
     """Things that happen when the player has reached a new tile"""
     open_secret_doors(game)
     press_switches(game)
     pick_up_coin(game)
+    step_on_trap(game)
 
 
 def damage(game: DungeonGame) -> None:

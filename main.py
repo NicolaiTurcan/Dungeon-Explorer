@@ -18,6 +18,7 @@ from game import (
     PRESSED_SWITCH,
     STATUE,
     SWITCH,
+    TRAP,
     WALL,
     move_player,
     start_game,
@@ -48,6 +49,7 @@ TILE_IMAGES = {
     SWITCH: "switch",
     PRESSED_SWITCH: "switch_pressed",
     COIN: "coin",
+    TRAP: "trap",
 }
 
 #

@@ -2,7 +2,7 @@
 
 from collections import deque
 
-from game import BLOCKING, DIRECTIONS, DungeonGame, move_player
+from game import BLOCKING, DIRECTIONS, TRAP, DungeonGame, move_player
 
 
 def finish_slides(game: DungeonGame) -> None:
@@ -19,8 +19,13 @@ def walk(game: DungeonGame, direction: str) -> None:
     finish_slides(game)
 
 
-def find_path(game: DungeonGame, target: tuple[int, int]) -> list[str] | None:
-    """shortest list of directions to the target on the current map, or None"""
+def find_path(
+    game: DungeonGame, target: tuple[int, int], avoid: frozenset[str] = frozenset({TRAP})
+) -> list[str] | None:
+    """
+    shortest list of directions to the target on the current map, or None;
+    like a careful player, it does not step on tiles in avoid (traps by default)
+    """
     start = (game.x, game.y)
     came_from: dict[tuple[int, int], tuple[tuple[int, int], str] | None] = {start: None}
     todo = deque([start])
@@ -38,15 +43,17 @@ def find_path(game: DungeonGame, target: tuple[int, int]) -> list[str] | None:
             nx, ny = x + dx, y + dy
             if not (0 <= ny < len(game.level) and 0 <= nx < len(game.level[ny])):
                 continue
-            if game.level[ny][nx] in BLOCKING or (nx, ny) in came_from:
+            if game.level[ny][nx] in BLOCKING | avoid or (nx, ny) in came_from:
                 continue
             came_from[(nx, ny)] = ((x, y), direction)
             todo.append((nx, ny))
     return None
 
 
-def walk_to(game: DungeonGame, target: tuple[int, int]) -> None:
-    path = find_path(game, target)
+def walk_to(
+    game: DungeonGame, target: tuple[int, int], avoid: frozenset[str] = frozenset({TRAP})
+) -> None:
+    path = find_path(game, target, avoid)
     assert path is not None, f"no way from {(game.x, game.y)} to {target}"
     for direction in path:
         walk(game, direction)
