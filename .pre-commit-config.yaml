@@ -18,10 +18,10 @@ repos:
         entry: uv run ty check
         language: system
         pass_filenames: false
-        types: [python]
+        always_run: true
       - id: pytest
         name: pytest
         entry: uv run pytest -q
         language: system
         pass_filenames: false
-        types: [python]
+        always_run: true
