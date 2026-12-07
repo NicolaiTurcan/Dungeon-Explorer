@@ -6,8 +6,22 @@ from collections.abc import Callable
 
 from pydantic import BaseModel
 
-# size of the playing field in tiles (the 640x640 px screen holds 10x10 tiles)
-MAP_WIDTH, MAP_HEIGHT = 10, 10
+# map symbols, one character per tile
+FLOOR = "."
+
+# the first level: a 10 x 10 room made only of floor
+START_LEVEL = """
+..........
+..........
+..........
+..........
+..........
+..........
+..........
+..........
+..........
+..........
+"""
 
 # change of (x, y) for each move command
 DIRECTIONS = {
@@ -33,15 +47,21 @@ class DungeonGame(BaseModel):
     status: str = "running"
     x: int
     y: int
+    level: list[list[str]]
     moves: list[Move] = []
+
+
+def parse_level(text: str) -> list[list[str]]:
+    """Turns a text map into a grid of rows, one character per tile"""
+    return [list(row) for row in text.strip().splitlines()]
 
 
 def move_player(game: DungeonGame, direction: str) -> None:
     """Things that happen when the player walks on stuff"""
     dx, dy = DIRECTIONS[direction]
     new_x, new_y = game.x + dx, game.y + dy
-    # stay inside the playing field, otherwise drawing would fail
-    if 0 <= new_x < MAP_WIDTH and 0 <= new_y < MAP_HEIGHT:
+    # stay inside the map, otherwise drawing would fail
+    if 0 <= new_y < len(game.level) and 0 <= new_x < len(game.level[new_y]):
         game.x, game.y = new_x, new_y
 
 
@@ -49,4 +69,5 @@ def start_game():
     return DungeonGame(
         x=8,
         y=1,
+        level=parse_level(START_LEVEL),
     )

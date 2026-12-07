@@ -7,7 +7,7 @@ import os
 import cv2
 import numpy as np
 
-from game import move_player, start_game
+from game import FLOOR, move_player, start_game
 
 TILE_PATH = os.path.split(__file__)[0] + "/tiles"
 
@@ -20,6 +20,11 @@ MOVES = {
     "d": "right",
     "w": "up",
     "s": "down",
+}
+
+# map symbols to tile image names
+TILE_IMAGES = {
+    FLOOR: "floor",
 }
 
 #
@@ -81,6 +86,13 @@ def clean_moves(game, moves):
     return result
 
 
+def draw_level(frame, level, images):
+    """draws one tile image for every symbol of the map"""
+    for y, row in enumerate(level):
+        for x, symbol in enumerate(row):
+            draw_tile(frame=frame, x=x, y=y, image=images[TILE_IMAGES[symbol]])
+
+
 def is_player_moving(moves):
     return any([m for m in moves if m.tile == "player"])
 
@@ -88,6 +100,9 @@ def is_player_moving(moves):
 def draw(game, images, moves):
     # initialize screen
     frame = np.zeros((SCREEN_SIZE_Y, SCREEN_SIZE_X, 3), np.uint8)
+
+    # draw the dungeon first, so everything else appears on top of it
+    draw_level(frame=frame, level=game.level, images=images)
 
     # draw player
     while game.moves:
