@@ -26,6 +26,7 @@ uv run prek install         # enable pre-commit hooks (once)
 
 The same checks run on GitHub Actions for every push and pull request.
 
-## Credits
+## License
 
-Tile graphics: see [tiles/ART_LICENSE.txt](tiles/ART_LICENSE.txt).
+- Code: [MIT](LICENSE)
+- Tile graphics: CC0, from Crawl Stone Soup, see [tiles/ART_LICENSE.txt](tiles/ART_LICENSE.txt).
