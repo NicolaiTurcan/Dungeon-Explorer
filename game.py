@@ -30,6 +30,10 @@ START_LEVEL = """
 ##########
 """
 
+# how fast the player slides to the next tile, in pixels per frame;
+# must divide the tile size (64 px), so the slide ends exactly on the tile
+PLAYER_SPEED = 8
+
 # change of (x, y) for each move command
 DIRECTIONS = {
     "left": (-1, 0),
@@ -72,6 +76,16 @@ def move_player(game: DungeonGame, direction: str) -> None:
         return
     if game.level[new_y][new_x] in BLOCKING:
         return
+    # let the player slide from the old tile to the new one
+    game.moves.append(
+        Move(
+            tile="player",
+            from_x=game.x,
+            from_y=game.y,
+            speed_x=dx * PLAYER_SPEED,
+            speed_y=dy * PLAYER_SPEED,
+        )
+    )
     game.x, game.y = new_x, new_y
 
 

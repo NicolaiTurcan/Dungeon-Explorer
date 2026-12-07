@@ -3,26 +3,7 @@ import numpy as np
 import main
 from game import FLOOR, FOUNTAIN, WALL, parse_level, start_game
 from main import SCREEN_SIZE_X, SCREEN_SIZE_Y, TILE_IMAGES, TILE_SIZE, draw, draw_level, draw_tile
-
-FLOOR_COLOR = 100
-PLAYER_COLOR = 255
-
-
-def solid_tile(color, alpha=255):
-    """a single-colored BGRA tile, so the screen content is easy to check"""
-    tile = np.full((TILE_SIZE, TILE_SIZE, 4), color, np.uint8)
-    tile[:, :, 3] = alpha
-    return tile
-
-
-# a distinct gray value for every map tile image
-TILE_COLORS = {name: 10 + 20 * i for i, name in enumerate(TILE_IMAGES.values())}
-
-
-def fake_images():
-    images = {name: solid_tile(color) for name, color in TILE_COLORS.items()}
-    images["player"] = solid_tile(PLAYER_COLOR)
-    return images
+from tests.fakes import FLOOR_COLOR, PLAYER_COLOR, TILE_COLORS, fake_images, solid_tile
 
 
 def test_parse_level_creates_one_row_per_line_and_one_tile_per_character():
