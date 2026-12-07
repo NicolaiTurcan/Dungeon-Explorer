@@ -135,6 +135,11 @@ As a player, I want a health value that goes down when I get hurt, so that the g
 ### US-15 Traps
 As a player, I want traps that hurt me, so that I must choose my path carefully.
 
+**Acceptance criteria**
+- Traps are placed in the map with the symbol `^` and drawn with the trap image.
+- Traps can be walked on, but stepping on one costs one health point, every time.
+- In the start level every trap can be avoided: the puzzle and all coins can be reached without damage, but traps lie on some of the shortest ways.
+
 ### US-16 Pick up keys into an inventory
 As a player, I want to pick up keys
 
