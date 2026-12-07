@@ -1,11 +1,10 @@
 import numpy as np
 
 import main
-from game import FLOOR, WALL, parse_level, start_game
-from main import SCREEN_SIZE_X, SCREEN_SIZE_Y, TILE_SIZE, draw, draw_tile
+from game import FLOOR, FOUNTAIN, WALL, parse_level, start_game
+from main import SCREEN_SIZE_X, SCREEN_SIZE_Y, TILE_IMAGES, TILE_SIZE, draw, draw_level, draw_tile
 
 FLOOR_COLOR = 100
-WALL_COLOR = 50
 PLAYER_COLOR = 255
 
 
@@ -16,12 +15,14 @@ def solid_tile(color, alpha=255):
     return tile
 
 
+# a distinct gray value for every map tile image
+TILE_COLORS = {name: 10 + 20 * i for i, name in enumerate(TILE_IMAGES.values())}
+
+
 def fake_images():
-    return {
-        "floor": solid_tile(FLOOR_COLOR),
-        "wall": solid_tile(WALL_COLOR),
-        "player": solid_tile(PLAYER_COLOR),
-    }
+    images = {name: solid_tile(color) for name, color in TILE_COLORS.items()}
+    images["player"] = solid_tile(PLAYER_COLOR)
+    return images
 
 
 def test_parse_level_creates_one_row_per_line_and_one_tile_per_character():
@@ -54,7 +55,7 @@ def test_every_tile_is_drawn_with_its_own_image_and_player_on_top(monkeypatch):
             if (x, y) == (game.x, game.y):
                 expected = PLAYER_COLOR
             else:
-                expected = {FLOOR: FLOOR_COLOR, WALL: WALL_COLOR}[game.level[y][x]]
+                expected = TILE_COLORS[TILE_IMAGES[game.level[y][x]]]
             assert (tile == expected).all(), f"wrong tile at ({x}, {y})"
 
 
@@ -67,3 +68,13 @@ def test_transparent_pixels_keep_the_background():
 
     assert (frame[: TILE_SIZE // 2] == FLOOR_COLOR).all()
     assert (frame[TILE_SIZE // 2 :] == PLAYER_COLOR).all()
+
+
+def test_transparent_decoration_stands_on_the_floor():
+    frame = np.zeros((TILE_SIZE, TILE_SIZE, 3), np.uint8)
+    images = fake_images()
+    images["fountain"] = solid_tile(PLAYER_COLOR, alpha=0)
+
+    draw_level(frame, level=[[FOUNTAIN]], images=images)
+
+    assert (frame == TILE_COLORS["floor"]).all()

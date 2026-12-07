@@ -7,7 +7,7 @@ import os
 import cv2
 import numpy as np
 
-from game import FLOOR, WALL, move_player, start_game
+from game import CRACKED_FLOOR, FLOOR, FOUNTAIN, STATUE, WALL, move_player, start_game
 
 TILE_PATH = os.path.split(__file__)[0] + "/tiles"
 
@@ -25,7 +25,10 @@ MOVES = {
 # map symbols to tile image names
 TILE_IMAGES = {
     FLOOR: "floor",
+    CRACKED_FLOOR: "cracked_floor",
     WALL: "wall",
+    FOUNTAIN: "fountain",
+    STATUE: "statue",
 }
 
 #
@@ -94,9 +97,13 @@ def clean_moves(game, moves):
 
 def draw_level(frame, level, images):
     """draws one tile image for every symbol of the map"""
+    floor = images[TILE_IMAGES[FLOOR]]
     for y, row in enumerate(level):
         for x, symbol in enumerate(row):
-            draw_tile(frame=frame, x=x, y=y, image=images[TILE_IMAGES[symbol]])
+            # floor underneath, so transparent tiles like the fountain stand on the ground
+            draw_tile(frame=frame, x=x, y=y, image=floor)
+            if symbol != FLOOR:
+                draw_tile(frame=frame, x=x, y=y, image=images[TILE_IMAGES[symbol]])
 
 
 def is_player_moving(moves):

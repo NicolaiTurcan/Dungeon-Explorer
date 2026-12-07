@@ -8,18 +8,24 @@ from pydantic import BaseModel
 
 # map symbols, one character per tile
 FLOOR = "."
+CRACKED_FLOOR = ","
 WALL = "#"
+FOUNTAIN = "F"
+STATUE = "S"
+
+# tiles the player cannot walk through; every other tile can be walked on
+BLOCKING = {WALL, FOUNTAIN, STATUE}
 
 # the first level: a 10 x 10 room surrounded by walls
 START_LEVEL = """
 ##########
-#........#
-#..##....#
-#..#.....#
+#..,.....#
+#..##..S.#
+#..#..F..#
 #..#..##.#
-#.....#..#
+#.,...#..#
 #.##..#..#
-#........#
+#S.....,.#
 #....##..#
 ##########
 """
@@ -64,7 +70,7 @@ def move_player(game: DungeonGame, direction: str) -> None:
     # stay inside the map, otherwise drawing would fail
     if not (0 <= new_y < len(game.level) and 0 <= new_x < len(game.level[new_y])):
         return
-    if game.level[new_y][new_x] == WALL:
+    if game.level[new_y][new_x] in BLOCKING:
         return
     game.x, game.y = new_x, new_y
 

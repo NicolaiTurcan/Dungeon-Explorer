@@ -1,6 +1,16 @@
 import pytest
 
-from game import DIRECTIONS, DungeonGame, move_player, parse_level
+from game import (
+    CRACKED_FLOOR,
+    DIRECTIONS,
+    FLOOR,
+    FOUNTAIN,
+    STATUE,
+    WALL,
+    DungeonGame,
+    move_player,
+    parse_level,
+)
 from main import MOVES
 
 # a small, non-square map: 4 tiles wide, 3 tiles high
@@ -45,6 +55,16 @@ def test_player_is_stopped_by_walls(direction):
     game = DungeonGame(x=1, y=1, level=parse_level(level))
     move_player(game, direction)
     assert (game.x, game.y) == (1, 1)
+
+
+@pytest.mark.parametrize(
+    ("symbol", "walkable"),
+    [(FLOOR, True), (CRACKED_FLOOR, True), (WALL, False), (FOUNTAIN, False), (STATUE, False)],
+)
+def test_which_tiles_the_player_can_walk_on(symbol, walkable):
+    game = DungeonGame(x=0, y=0, level=[[FLOOR, symbol]])
+    move_player(game, "right")
+    assert (game.x == 1) is walkable
 
 
 def test_every_key_triggers_a_known_direction():
