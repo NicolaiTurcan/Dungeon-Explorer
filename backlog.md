@@ -110,7 +110,10 @@ As a player, I want a secret door that opens when I reach a certain spot, so tha
 As a player, I want to step on a switch that opens a hidden door, so that I can solve small puzzles.
 
 **Acceptance criteria**
-- to be defined
+- A switch and a closed door have their own symbols in the map; the closed door blocks the player.
+- Stepping on a switch opens the door linked to it: the door becomes an open door the player can walk through.
+- The switch is shown as pressed afterwards; other doors stay closed.
+- The start level contains a small puzzle: the switch is in the hidden chamber and opens a locked room.
 
 
 ### US-13 Collect coins

@@ -7,7 +7,19 @@ import os
 import cv2
 import numpy as np
 
-from game import CRACKED_FLOOR, FLOOR, FOUNTAIN, STATUE, WALL, move_player, start_game
+from game import (
+    CLOSED_DOOR,
+    CRACKED_FLOOR,
+    FLOOR,
+    FOUNTAIN,
+    OPEN_DOOR,
+    PRESSED_SWITCH,
+    STATUE,
+    SWITCH,
+    WALL,
+    move_player,
+    start_game,
+)
 
 TILE_PATH = os.path.split(__file__)[0] + "/tiles"
 
@@ -29,6 +41,10 @@ TILE_IMAGES = {
     WALL: "wall",
     FOUNTAIN: "fountain",
     STATUE: "statue",
+    CLOSED_DOOR: "closed_door",
+    OPEN_DOOR: "open_door",
+    SWITCH: "switch",
+    PRESSED_SWITCH: "switch_pressed",
 }
 
 #

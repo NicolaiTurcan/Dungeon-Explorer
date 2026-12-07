@@ -12,22 +12,27 @@ CRACKED_FLOOR = ","
 WALL = "#"
 FOUNTAIN = "F"
 STATUE = "S"
+CLOSED_DOOR = "D"
+OPEN_DOOR = "d"
+SWITCH = "o"
+PRESSED_SWITCH = "_"
 
 # tiles the player cannot walk through; every other tile can be walked on
-BLOCKING = {WALL, FOUNTAIN, STATUE}
+BLOCKING = {WALL, FOUNTAIN, STATUE, CLOSED_DOOR}
 
-# the first level: a 10 x 10 room surrounded by walls,
-# with a hidden chamber in the lower right corner
+# the first level: a 10 x 10 room surrounded by walls.
+# Puzzle: standing next to the fountain opens a hidden chamber (lower right),
+# the switch inside it opens the door to the locked room (upper left).
 START_LEVEL = """
 ##########
-#..,.....#
+#..D.....#
 #..##..S.#
 #..#..F..#
 #..#..##.#
-#.,...#..#
-#.##..####
+####..#..#
+####..####
 #S....#,.#
-#....##..#
+#.,..##.o#
 ##########
 """
 
@@ -66,12 +71,20 @@ class SecretDoor(BaseModel):
     slide: str  # direction in which the wall slides away
 
 
+class Switch(BaseModel):
+    """a switch on the floor that opens a door when the player steps on it"""
+
+    position: tuple[int, int]
+    door: tuple[int, int]
+
+
 class DungeonGame(BaseModel):
     status: str = "running"
     x: int
     y: int
     level: list[list[str]]
     secret_doors: list[SecretDoor] = []
+    switches: list[Switch] = []
     moves: list[Move] = []
 
 
@@ -101,9 +114,21 @@ def open_secret_doors(game: DungeonGame) -> None:
         game.secret_doors.remove(secret)  # a door opens only once
 
 
+def press_switches(game: DungeonGame) -> None:
+    """Opens the door of every switch the player stands on"""
+    for switch in list(game.switches):
+        if (game.x, game.y) != switch.position:
+            continue
+        game.level[game.y][game.x] = PRESSED_SWITCH
+        door_x, door_y = switch.door
+        game.level[door_y][door_x] = OPEN_DOOR
+        game.switches.remove(switch)  # a switch works only once
+
+
 def arrive(game: DungeonGame) -> None:
     """Things that happen when the player has reached a new tile"""
     open_secret_doors(game)
+    press_switches(game)
 
 
 def move_player(game: DungeonGame, direction: str) -> None:
@@ -136,4 +161,5 @@ def start_game():
         level=parse_level(START_LEVEL),
         # standing next to the fountain opens the hidden chamber
         secret_doors=[SecretDoor(trigger=(5, 3), door=(8, 6), slide="right")],
+        switches=[Switch(position=(8, 8), door=(3, 1))],
     )
