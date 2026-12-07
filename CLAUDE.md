@@ -12,7 +12,7 @@ Dungeon Explorer: a 2D tile-based dungeon game in Python, built step by step fro
 
 ## Commands
 
-Environment is managed by uv (Python 3.15, pinned in `.python-version`).
+Environment is managed by uv (Python 3.15, pinned via `requires-python` in `pyproject.toml`).
 
 ```bash
 uv sync                          # install deps (incl. dev group)
