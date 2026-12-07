@@ -1,0 +1,27 @@
+[project]
+name = "dungeon-explorer"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = [
+    "numpy>=2.5.5",
+    "opencv-python>=5.1.0.95",
+    "pydantic>=2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "prek>=0.6.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "ty>=1.2.0",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
