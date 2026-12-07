@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Dungeon Explorer: a 2D tile-based dungeon game in Python, built step by step from the user stories in `backlog.md` (tutorial: https://www.academis.eu/dungeon_explorer/). The user implements stories themselves, one at a time. Do only the story or step they ask for, and don't jump ahead to later backlog items.
+Dungeon Explorer: a 2D tile-based dungeon game in Python, built step by step from the user stories in `backlog.md` (tutorial: https://www.academis.eu/dungeon_explorer/). Stories are done one at a time. Do only the story or step the user asks for, and don't jump ahead to later backlog items.
 
 **Language:** commit messages and all code comments/docstrings are in English.
 
