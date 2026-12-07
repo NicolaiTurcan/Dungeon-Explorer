@@ -2,19 +2,25 @@ import numpy as np
 
 import main
 from game import FLOOR, WALL, parse_level, start_game
-from main import SCREEN_SIZE_X, SCREEN_SIZE_Y, TILE_SIZE, draw
+from main import SCREEN_SIZE_X, SCREEN_SIZE_Y, TILE_SIZE, draw, draw_tile
 
 FLOOR_COLOR = 100
 WALL_COLOR = 50
 PLAYER_COLOR = 255
 
 
+def solid_tile(color, alpha=255):
+    """a single-colored BGRA tile, so the screen content is easy to check"""
+    tile = np.full((TILE_SIZE, TILE_SIZE, 4), color, np.uint8)
+    tile[:, :, 3] = alpha
+    return tile
+
+
 def fake_images():
-    """single-colored tiles, so the screen content is easy to check"""
     return {
-        "floor": np.full((TILE_SIZE, TILE_SIZE, 3), FLOOR_COLOR, np.uint8),
-        "wall": np.full((TILE_SIZE, TILE_SIZE, 3), WALL_COLOR, np.uint8),
-        "player": np.full((TILE_SIZE, TILE_SIZE, 3), PLAYER_COLOR, np.uint8),
+        "floor": solid_tile(FLOOR_COLOR),
+        "wall": solid_tile(WALL_COLOR),
+        "player": solid_tile(PLAYER_COLOR),
     }
 
 
@@ -50,3 +56,14 @@ def test_every_tile_is_drawn_with_its_own_image_and_player_on_top(monkeypatch):
             else:
                 expected = {FLOOR: FLOOR_COLOR, WALL: WALL_COLOR}[game.level[y][x]]
             assert (tile == expected).all(), f"wrong tile at ({x}, {y})"
+
+
+def test_transparent_pixels_keep_the_background():
+    frame = np.full((TILE_SIZE, TILE_SIZE, 3), FLOOR_COLOR, np.uint8)
+    tile = solid_tile(PLAYER_COLOR)
+    tile[: TILE_SIZE // 2, :, 3] = 0  # upper half fully transparent
+
+    draw_tile(frame, x=0, y=0, image=tile)
+
+    assert (frame[: TILE_SIZE // 2] == FLOOR_COLOR).all()
+    assert (frame[TILE_SIZE // 2 :] == PLAYER_COLOR).all()

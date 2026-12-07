@@ -37,12 +37,15 @@ TILE_SIZE = 64
 
 def read_image(filename: str) -> np.ndarray:
     """
-    Reads an image from the given filename and doubles its size.
+    Reads an image with its transparency (BGRA) from the given filename
+    and doubles its size.
     If the image file does not exist, an error is created.
     """
-    img = cv2.imread(filename)  # sometimes returns None
+    img = cv2.imread(filename, cv2.IMREAD_UNCHANGED)  # sometimes returns None
     if img is None:
         raise OSError(f"Image not found: '{filename}'")
+    if img.shape[2] == 3:
+        img = cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)  # add a fully opaque alpha channel
     img = np.kron(img, np.ones((2, 2, 1), dtype=img.dtype))  # double image size
     return img
 
@@ -59,8 +62,10 @@ def draw_tile(frame, x, y, image, xbase=0, ybase=0):
     # calculate screen position in pixels
     xpos = xbase + x * TILE_SIZE
     ypos = ybase + y * TILE_SIZE
-    # copy the image to the screen
-    frame[ypos : ypos + TILE_SIZE, xpos : xpos + TILE_SIZE] = image
+    # blend the image onto the screen, transparent pixels keep what is below
+    region = frame[ypos : ypos + TILE_SIZE, xpos : xpos + TILE_SIZE]
+    alpha = image[:, :, 3:] / 255
+    region[:] = image[:, :, :3] * alpha + region * (1 - alpha)
 
 
 def draw_move(frame, move, images):
