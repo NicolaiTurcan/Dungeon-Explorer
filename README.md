@@ -26,6 +26,8 @@ uv run prek install         # enable pre-commit hooks (once)
 
 The same checks run on GitHub Actions for every push and pull request.
 
+Architecture: [class diagram](docs/class-diagram.md) of the core game classes.
+
 ## License
 
 - Code: [MIT](LICENSE)
